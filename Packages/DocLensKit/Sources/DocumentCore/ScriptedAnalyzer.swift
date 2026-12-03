@@ -49,6 +49,24 @@ public struct ScriptedAnalyzer: DocumentAnalyzer {
         }
     }
 
+    public func extractFields(from documentText: String) async throws -> DocumentFields {
+        if delayBetweenWords > .zero { try await Task.sleep(for: .milliseconds(500)) }
+        if let errorToThrow { throw errorToThrow }
+        return Self.fakeFields(for: documentText)
+    }
+
+    // Only the title comes from the text. The rest is fixed so the demo always shows every field.
+    static func fakeFields(for documentText: String) -> DocumentFields {
+        let firstLine = documentText.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
+        return DocumentFields(
+            title: String(firstLine.prefix(60)),
+            date: "Demo date",
+            amount: Money(value: 1000, currencyCode: "EGP"),
+            parties: ["Demo person"],
+            actionItems: [ActionItem(task: "Demo task", owner: "Demo person")]
+        )
+    }
+
     static func fakeSummary(for documentText: String) -> String {
         let words = documentText.split(whereSeparator: \.isWhitespace)
         let firstWords = words.prefix(12).joined(separator: " ")

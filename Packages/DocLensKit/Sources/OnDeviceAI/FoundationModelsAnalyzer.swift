@@ -51,6 +51,22 @@ public struct FoundationModelsAnalyzer: DocumentAnalyzer {
         }
     }
 
+    public func extractFields(from documentText: String) async throws -> DocumentFields {
+        let session = LanguageModelSession(model: model, instructions: FieldPrompts.instructions)
+        do {
+            let response = try await session.respond(
+                to: FieldPrompts.extractionPrompt(for: documentText),
+                generating: GeneratedFields.self,
+                // Greedy = always pick the most likely token. Extraction should give
+                // the same answer every time, not a creative one.
+                options: GenerationOptions(samplingMode: .greedy)
+            )
+            return response.content.documentFields
+        } catch {
+            throw AnalysisError(convertingModelError: error)
+        }
+    }
+
     private func makeSummarySession() -> LanguageModelSession {
         LanguageModelSession(model: model, instructions: SummaryPrompts.instructions)
     }

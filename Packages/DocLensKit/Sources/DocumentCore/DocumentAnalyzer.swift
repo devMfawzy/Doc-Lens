@@ -13,6 +13,9 @@ public protocol DocumentAnalyzer: Sendable {
     /// Streams a short summary of `documentText`.
     /// Every value is the whole summary so far, not just the new words.
     func streamSummary(of documentText: String) -> AsyncThrowingStream<String, any Error>
+
+    /// Pulls out the title, main date, amount, people involved, and tasks.
+    func extractFields(from documentText: String) async throws -> DocumentFields
 }
 
 public enum AnalyzerAvailability: Equatable, Sendable {
