@@ -1,7 +1,8 @@
 # DocLens
 
-Paste an email, invoice, or agreement and get a summary, fully on-device, with Apple's
-**Foundation Models** framework. No API keys, no network, the text never leaves the phone.
+Paste an email, invoice, or agreement and get a summary plus the key facts (date, amount,
+people, tasks), fully on-device, with Apple's **Foundation Models** framework.
+No API keys, no network, the text never leaves the phone.
 
 ## Modules
 
@@ -23,6 +24,7 @@ App (composition root: picks the analyzer)
 |---|---|
 | Availability screens | `SystemLanguageModel.default.availability` |
 | Streamed summary | `LanguageModelSession(instructions:)` + `streamResponse(to:)` |
+| Key facts | `respond(to:generating:)` with a `@Generable` struct, `@Guide` descriptions and `.maximumCount`, greedy sampling |
 | Faster first answer | `prewarm()` when the screen appears |
 | Prompt injection | Document goes in the prompt inside `<document>` tags, never in the instructions |
 | Errors | `LanguageModelError` mapped to app errors in `OnDeviceAI` |
