@@ -1,7 +1,7 @@
 import DocumentCore
 import SwiftUI
 
-/// Main screen: paste a document, tap Summarize, watch the summary stream in.
+/// Main screen: paste a document, tap Analyze, get a summary and the key facts.
 public struct ExtractorScreen: View {
     @Bindable private var viewModel: ExtractorViewModel
     private let onUseDemoMode: (() -> Void)?
@@ -23,7 +23,7 @@ public struct ExtractorScreen: View {
                         onUseDemoMode: onUseDemoMode
                     )
                 } else {
-                    editorAndSummary
+                    editorAndResults
                 }
             }
             .navigationTitle("DocLens")
@@ -36,13 +36,21 @@ public struct ExtractorScreen: View {
         }
     }
 
-    private var editorAndSummary: some View {
+    private var editorAndResults: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 documentEditor
-                summarizeOrStopButton
+                analyzeOrStopButton
                 if viewModel.shouldShowResults {
-                    SummaryCard(summary: viewModel.summary, phase: viewModel.phase)
+                    SummaryCard(summary: viewModel.summary, isStreaming: viewModel.phase == .summarizing)
+                }
+                if viewModel.phase == .extractingFields || viewModel.fields != nil {
+                    FieldsCard(fields: viewModel.fields)
+                }
+                if case .failed(let message) = viewModel.phase {
+                    Label(message, systemImage: "exclamationmark.triangle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.red)
                 }
             }
             .padding()
@@ -53,7 +61,7 @@ public struct ExtractorScreen: View {
     private var documentEditor: some View {
         TextEditor(text: $viewModel.documentText)
             .focused($isEditorFocused)
-            // Fixed height: long text scrolls inside the editor, so the summary stays on screen.
+            // Fixed height: long text scrolls inside the editor, so the results stay on screen.
             .frame(height: 280)
             .padding(8)
             .scrollContentBackground(.hidden)
@@ -72,14 +80,14 @@ public struct ExtractorScreen: View {
     }
 
     @ViewBuilder
-    private var summarizeOrStopButton: some View {
+    private var analyzeOrStopButton: some View {
         if viewModel.isAnalyzing {
             Button("Stop", systemImage: "stop.fill", role: .cancel, action: viewModel.stopAnalysis)
                 .buttonStyle(.bordered)
                 .controlSize(.large)
                 .frame(maxWidth: .infinity)
         } else {
-            Button("Summarize", systemImage: "text.badge.star") {
+            Button("Analyze", systemImage: "text.viewfinder") {
                 isEditorFocused = false
                 viewModel.startAnalysis()
             }

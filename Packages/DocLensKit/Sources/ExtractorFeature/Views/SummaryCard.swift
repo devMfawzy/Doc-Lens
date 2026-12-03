@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SummaryCard: View {
     let summary: String
-    let phase: ExtractorViewModel.Phase
+    let isStreaming: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -10,7 +10,7 @@ struct SummaryCard: View {
                 Label("Summary", systemImage: "apple.intelligence")
                     .font(.headline)
                 Spacer()
-                if phase == .summarizing {
+                if isStreaming {
                     ProgressView()
                 }
             }
@@ -20,12 +20,6 @@ struct SummaryCard: View {
                     .textSelection(.enabled)
                     .contentTransition(.opacity)
                     .animation(.easeOut(duration: 0.2), value: summary)
-            }
-
-            if case .failed(let message) = phase {
-                Label(message, systemImage: "exclamationmark.triangle.fill")
-                    .font(.footnote)
-                    .foregroundStyle(.red)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
