@@ -7,11 +7,14 @@ let package = Package(
     products: [
         .library(name: "DocumentCore", targets: ["DocumentCore"]),
         .library(name: "OnDeviceAI", targets: ["OnDeviceAI"]),
+        .library(name: "ExtractorFeature", targets: ["ExtractorFeature"]),
     ],
     targets: [
         .target(name: "DocumentCore"),
         .target(name: "OnDeviceAI", dependencies: ["DocumentCore"]),
+        .target(name: "ExtractorFeature", dependencies: ["DocumentCore"]),
 
         .testTarget(name: "OnDeviceAITests", dependencies: ["OnDeviceAI"]),
+        .testTarget(name: "ExtractorFeatureTests", dependencies: ["ExtractorFeature", "DocumentCore"]),
     ]
 )
