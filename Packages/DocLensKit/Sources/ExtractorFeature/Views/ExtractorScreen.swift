@@ -41,7 +41,7 @@ public struct ExtractorScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 documentEditor
                 summarizeOrStopButton
-                if viewModel.shouldShowSummaryCard {
+                if viewModel.shouldShowResults {
                     SummaryCard(summary: viewModel.summary, phase: viewModel.phase)
                 }
             }
@@ -68,25 +68,25 @@ public struct ExtractorScreen: View {
                         .allowsHitTesting(false)
                 }
             }
-            .disabled(viewModel.isSummarizing)
+            .disabled(viewModel.isAnalyzing)
     }
 
     @ViewBuilder
     private var summarizeOrStopButton: some View {
-        if viewModel.isSummarizing {
-            Button("Stop", systemImage: "stop.fill", role: .cancel, action: viewModel.stopSummary)
+        if viewModel.isAnalyzing {
+            Button("Stop", systemImage: "stop.fill", role: .cancel, action: viewModel.stopAnalysis)
                 .buttonStyle(.bordered)
                 .controlSize(.large)
                 .frame(maxWidth: .infinity)
         } else {
             Button("Summarize", systemImage: "text.badge.star") {
                 isEditorFocused = false
-                viewModel.startSummary()
+                viewModel.startAnalysis()
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .frame(maxWidth: .infinity)
-            .disabled(!viewModel.canStartSummary)
+            .disabled(!viewModel.canStartAnalysis)
         }
     }
 
@@ -94,9 +94,9 @@ public struct ExtractorScreen: View {
         ToolbarItem(placement: .topBarTrailing) {
             Menu("More", systemImage: "ellipsis") {
                 Button("Paste sample", systemImage: "doc.text", action: viewModel.fillWithSampleDocument)
-                Button("Clear", systemImage: "trash", role: .destructive, action: viewModel.clearDocumentAndSummary)
+                Button("Clear", systemImage: "trash", role: .destructive, action: viewModel.clearDocumentAndResults)
             }
-            .disabled(viewModel.isSummarizing)
+            .disabled(viewModel.isAnalyzing)
         }
     }
 }

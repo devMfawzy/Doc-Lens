@@ -10,30 +10,32 @@ public final class ExtractorViewModel {
     public enum Phase: Equatable {
         case idle
         case summarizing
+        case extractingFields
         case done
         case failed(String)
     }
 
     public var documentText = ""
     public private(set) var summary = ""
+    public private(set) var fields: DocumentFields?
     public private(set) var phase: Phase = .idle
     public private(set) var availability: AnalyzerAvailability
 
     private let analyzer: any DocumentAnalyzer
-    private var summaryTask: Task<Void, Never>?
+    private var analysisTask: Task<Void, Never>?
 
     public init(analyzer: any DocumentAnalyzer) {
         self.analyzer = analyzer
         self.availability = analyzer.availability
     }
 
-    public var isSummarizing: Bool { phase == .summarizing }
+    public var isAnalyzing: Bool { phase == .summarizing || phase == .extractingFields }
 
-    public var canStartSummary: Bool {
-        availability == .available && !isSummarizing && !trimmedDocumentText.isEmpty
+    public var canStartAnalysis: Bool {
+        availability == .available && !isAnalyzing && !trimmedDocumentText.isEmpty
     }
 
-    public var shouldShowSummaryCard: Bool { phase != .idle || !summary.isEmpty }
+    public var shouldShowResults: Bool { phase != .idle || !summary.isEmpty }
 
     // MARK: - Availability
 
@@ -48,21 +50,27 @@ public final class ExtractorViewModel {
         availability = analyzer.availability
     }
 
-    // MARK: - Summary
+    // MARK: - Analysis
 
-    public func startSummary() {
-        guard canStartSummary else { return }
+    /// Streams the summary first, then extracts the fields.
+    public func startAnalysis() {
+        guard canStartAnalysis else { return }
 
-        let textToSummarize = trimmedDocumentText
-        summary = ""
+        let textToAnalyze = trimmedDocumentText
+        clearResults()
         phase = .summarizing
 
-        summaryTask = Task {
+        analysisTask = Task {
             do {
-                for try await summarySoFar in analyzer.streamSummary(of: textToSummarize) {
+                for try await summarySoFar in analyzer.streamSummary(of: textToAnalyze) {
                     summary = summarySoFar
                 }
-                phase = summary.isEmpty ? .idle : .done
+                // One request at a time: the on-device model handles them one by one anyway,
+                // and the user can already read the summary while the fields load.
+                try Task.checkCancellation()
+                phase = .extractingFields
+                fields = try await analyzer.extractFields(from: textToAnalyze)
+                phase = .done
             } catch {
                 // If the user tapped Stop, keep what we got and don't show an error.
                 phase = Task.isCancelled ? .done : .failed(userFacingMessage(for: error))
@@ -70,27 +78,27 @@ public final class ExtractorViewModel {
         }
     }
 
-    public func stopSummary() {
-        summaryTask?.cancel()
+    public func stopAnalysis() {
+        analysisTask?.cancel()
     }
 
     // MARK: - Editing
 
     public func fillWithSampleDocument() {
-        guard !isSummarizing else { return }
+        guard !isAnalyzing else { return }
         documentText = SampleDocuments.agreementEmail
-        clearSummary()
+        clearResults()
     }
 
-    public func clearDocumentAndSummary() {
-        guard !isSummarizing else { return }
+    public func clearDocumentAndResults() {
+        guard !isAnalyzing else { return }
         documentText = ""
-        clearSummary()
+        clearResults()
     }
 
-    /// For tests: waits until the running summary finishes.
-    func waitForSummaryToFinish() async {
-        await summaryTask?.value
+    /// For tests: waits until the running analysis finishes.
+    func waitForAnalysisToFinish() async {
+        await analysisTask?.value
     }
 
     // MARK: - Helpers
@@ -99,8 +107,9 @@ public final class ExtractorViewModel {
         documentText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private func clearSummary() {
+    private func clearResults() {
         summary = ""
+        fields = nil
         phase = .idle
     }
 
