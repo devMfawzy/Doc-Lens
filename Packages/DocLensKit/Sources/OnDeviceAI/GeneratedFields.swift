@@ -14,7 +14,9 @@ struct GeneratedFields {
     @Guide(description: "The main date of the document, copied exactly as written")
     var date: String?
 
-    @Guide(description: "The main total amount, digits only with a dot for decimals, for example 85000 or 1250.50")
+    // Asking the model to convert "85,000" to digits gave "85.0", so it copies the text
+    // and the code below does the conversion.
+    @Guide(description: "The main total amount, copied exactly as written, for example 85,000 or 1,250.50")
     var amount: String?
 
     @Guide(description: "Three-letter currency code of the amount, for example EGP, SAR, AED, or USD")
@@ -50,7 +52,7 @@ extension GeneratedFields {
         )
     }
 
-    // The model sometimes writes "85,000" even when asked for digits only, so clean it first.
+    // "EGP 85,000" -> 85000. Commas are thousands separators here.
     // An amount without a currency is dropped: "1000" alone could mean anything.
     private var money: Money? {
         guard let amount, let currencyCode, !currencyCode.isEmpty else { return nil }
