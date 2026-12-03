@@ -44,6 +44,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "DocumentCoreTests"
+               BuildableName = "DocumentCoreTests"
+               BlueprintName = "DocumentCoreTests"
+               ReferencedContainer = "container:Packages/DocLensKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "OnDeviceAITests"
                BuildableName = "OnDeviceAITests"
                BlueprintName = "OnDeviceAITests"

@@ -49,6 +49,7 @@ schemes:
     test:
       config: Debug
       targets:
+        - package: DocLensKit/DocumentCoreTests
         - package: DocLensKit/OnDeviceAITests
         - package: DocLensKit/ExtractorFeatureTests
   DocLens (Demo):

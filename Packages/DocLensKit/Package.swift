@@ -14,6 +14,7 @@ let package = Package(
         .target(name: "OnDeviceAI", dependencies: ["DocumentCore"]),
         .target(name: "ExtractorFeature", dependencies: ["DocumentCore"]),
 
+        .testTarget(name: "DocumentCoreTests", dependencies: ["DocumentCore"]),
         .testTarget(name: "OnDeviceAITests", dependencies: ["OnDeviceAI"]),
         .testTarget(name: "ExtractorFeatureTests", dependencies: ["ExtractorFeature", "DocumentCore"]),
     ]
