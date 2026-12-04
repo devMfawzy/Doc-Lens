@@ -83,7 +83,7 @@ private struct ActionItemRow: View {
             Image(systemName: "circle")
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
-                Text(capitalizedTask)
+                Text(capitalizingFirstLetter(of: item.task))
                 if let details = detailsText {
                     Text(details)
                         .font(.footnote)
@@ -93,14 +93,15 @@ private struct ActionItemRow: View {
         }
     }
 
-    // The model copies tasks from the middle of sentences ("send the brand guidelines").
-    private var capitalizedTask: String {
-        item.task.prefix(1).uppercased() + item.task.dropFirst()
+    // The model copies text from the middle of sentences ("send the brand guidelines", "both sides").
+    private func capitalizingFirstLetter(of text: String) -> String {
+        text.prefix(1).uppercased() + text.dropFirst()
     }
 
     // "Sara · due 20 March". Not "by", because some deadlines read "before work starts".
     private var detailsText: String? {
-        let parts = [item.owner, item.dueDate.map { "due \($0)" }].compactMap { $0 }
+        let owner = item.owner.map(capitalizingFirstLetter(of:))
+        let parts = [owner, item.dueDate.map { "due \($0)" }].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
