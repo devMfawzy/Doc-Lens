@@ -25,7 +25,10 @@ struct GeneratedFields {
     @Guide(description: "People and companies involved, by name", .maximumCount(6))
     var parties: [String]
 
-    @Guide(description: "Things someone has to do", .maximumCount(8))
+    // "Things someone has to do" skipped tasks shared by several people
+    // ("Both sides to sign the contract"), so the guide asks for every task.
+    // Known limit: on a text with no tasks, the model may still list one.
+    @Guide(description: "Every task in the document, one per item, including tasks shared by several people or with no date", .maximumCount(8))
     var actionItems: [GeneratedActionItem]
 }
 
