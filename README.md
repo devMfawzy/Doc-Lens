@@ -1,8 +1,8 @@
 # DocLens
 
-Paste an email, invoice, or agreement and get a summary plus the key facts (date, amount,
-people, tasks), fully on-device, with Apple's **Foundation Models** framework.
-No API keys, no network, the text never leaves the phone.
+A small sample app showing how to use Apple's **Foundation Models** framework: paste some text,
+get a streamed summary and structured key facts (date, amount, people, tasks) from the on-device model.
+No API keys, no network, nothing leaves the device.
 
 ## Modules
 
